@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Speech Widget</title>
+  <meta name="viewport" content="width=360, initial-scale=1">
+  <style>
+    body {
+      background: #f6fbff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh; min-width: 100vw;
+      margin: 0; padding: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    #speech-container {
+      background: #fff;
+      padding: 1.5em 1.3em 1em 1.3em;
+      border-radius: 18px;
+      box-shadow: 0 8px 32px #6bd1e855, 0 1px 0 #ccc;
+      width: 280px; min-height: 105px;
+      text-align: center;
+      position: relative;
+    }
+    #speech-input {
+      padding: 0.5em;
+      font-size: 1.08em;
+      width: 82%;
+      margin-bottom: 1.1em;
+      margin-top: 0.7em;
+      border: 1.3px solid #6cd0e7;
+      border-radius: 8px;
+      text-align: center;
+      transition: border 0.2s;
+    }
+    #speech-play {
+      background: #23d6c7;
+      color: #fff;
+      border: none;
+      border-radius: 22px;
+      font-size: 1.16em;
+      font-weight: bold;
+      padding: 9px 22px;
+      margin-top: 0.4em;
+      cursor: pointer;
+      transition: background 0.18s, box-shadow 0.18s;
+      box-shadow: 0 2px 8px #5bd9d921;
+    }
+    #speech-play:active {
+      background: #139fa1;
+    }
+    #speech-lang {
+      border-radius: 6px;
+      font-size: 1em;
+      padding: 0.22em 0.5em;
+      margin-bottom: 0.1em;
+      margin-left: 7px;
+      border: 1px solid #b5dfea;
+      background: #eafdff;
+      color: #116;
+    }
+    #speech-label {
+      font-weight: 600; font-size: 1.11em; color: #186ec1;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 9px #bef;
+    }
+  </style>
+</head>
+<body>
+  <div id="speech-container">
+    <div id="speech-label">
+      Enter a word or phrase<br>
+      <span style="font-weight:400;font-size:0.94em;">and click <b>Play</b> to hear</span>
+    </div>
+    <input id="speech-input" type="text" maxlength="80" placeholder="Type text to speak">
+    <br>
+    <select id="speech-lang" title="Language">
+      <option value="en-US" selected>🇬🇧 English</option>
+      <option value="ru-RU">🇷🇺 Russian</option>
+      <option value="fr-FR">🇫🇷 French</option>
+      <option value="de-DE">🇩🇪 German</option>
+      <option value="es-ES">🇪🇸 Spanish</option>
+      <option value="it-IT">🇮🇹 Italian</option>
+      <option value="tr-TR">🇹🇷 Turkish</option>
+      <option value="ja-JP">🇯🇵 Japanese</option>
+      <option value="zh-CN">🇨🇳 Chinese</option>
+      <!-- Можно добавить свои -->
+    </select>
+    <button id="speech-play">▶ Play</button>
+  </div>
+  <script>
+    // Хранит голоса (при первом вызове они загружаются)
+    let allVoices = [];
+    let voicesLoaded = false;
+
+    function populateVoices() {
+      if (typeof speechSynthesis === 'undefined') return [];
+      let vs = window.speechSynthesis.getVoices();
+      if (vs.length > 0) {
+        allVoices = vs;
+        voicesLoaded = true;
+      }
+    }
+    window.speechSynthesis.onvoiceschanged = populateVoices; // для Chrome
+    populateVoices();
+
+    let speakTimeout = null;
+    document.getElementById('speech-play').onclick = function() {
+      let txt = document.getElementById('speech-input').value.trim();
+      let lang = document.getElementById('speech-lang').value;
+      if (!txt) {
+        document.getElementById('speech-input').focus();
+        return;
+      }
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        clearTimeout(speakTimeout);
+        let utter = new SpeechSynthesisUtterance(txt);
+        utter.lang = lang;
+        utter.rate = 0.99;
+        utter.pitch = 1.04;
+        // Пробуем найти красивый голос
+        let v = allVoices.find(voice => voice.lang === lang && (/female|Google|Microsoft|UK|British/i.test(voice.name)));
+        if (v) utter.voice = v;
+        window.speechSynthesis.speak(utter);
+      } else {
+        alert('Your browser does not support speech synthesis.');
+      }
+    };
+
+    // Enter = Play
+    document.getElementById('speech-input').addEventListener('keydown',function(e){
+      if(e.key==='Enter'){document.getElementById('speech-play').click();}
+    });
+
+  </script>
+</body>
+</html>
